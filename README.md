@@ -15,6 +15,7 @@ private Bridge that carries the selected Stremio source context to the player.
 ## Why Jumpgate
 
 - Play Stremio streams through Kodi without replacing normal standalone Kodi behavior.
+- Other players on android are not as capable as Kodi and often require modifications and have issues, as well as having to setup custom skins and players inside Kodi breaks. Stremio is stable, and kodi is a very capable player 
 - Keep multiple paired profiles isolated by profile, device, session, and source claim.
 - Use streams and subtitles from the Stremio addons selected by the user; Jumpgate is
   not tied to one catalog, debrid service, stream addon, or subtitle addon.
