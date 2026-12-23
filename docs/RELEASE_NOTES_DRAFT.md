@@ -11,8 +11,12 @@ a private Bridge carries the exact Stremio source context selected by the user.
 ## What Is Included
 
 - Jumpgate for Android, built for `arm64-v8a` and `armeabi-v7a`.
-- Jumpgate Manager for pairing and managing isolated profiles.
-- The hosted Jumpgate Bridge and private Stremio addon configuration flow.
+- Jumpgate Manager for pairing and managing isolated profiles, plus an optional
+  **Advanced: Bridge Server (Self-Hosted)** setting to point Jumpgate at a custom HTTPS
+  Bridge without rebuilding the APK.
+- The Jumpgate Bridge and private Stremio addon configuration flow, supporting both
+  multi-replica production (PostgreSQL, Redis, private S3) and optional `$0/month`
+  single-node self-hosting (`JUMPGATE_SINGLE_NODE=1` via `Jumpgate-bridge/deploy/selfhost/`).
 - Source-backed local history and optional canonical Trakt synchronization.
 - Private text, ASS/SSA, and integrity-checked VobSub subtitle delivery.
 - External-player lifecycle handling that returns to Stremio without requiring either
@@ -34,12 +38,15 @@ film or episode.
 2. Download the APK for your Android device ABI from this GitHub release.
 3. Verify its SHA-256 and release signer fingerprint against the values below.
 4. Open Jumpgate directly and pair a profile before installing its generated Stremio
-   addon.
+   addon (if self-hosting your own Bridge, configure its exact HTTPS origin first under
+   **Open Native Manager > Advanced: Bridge Server (Self-Hosted)**).
 5. Import and select the Stremio providers for that profile.
 6. Optionally connect Trakt and add a TMDB v3 key.
-7. Install the generated private addon into the intended signed-in Stremio profile.
-8. Set Stremio's default player to **External player**, start a Jumpgate source, and
-   select **Jumpgate** in Android's player chooser.
+7. Install the generated private addon into the single intended signed-in Stremio profile
+   (do **not** enable **"Apply for all profiles"** when using Stremio Profiles).
+8. Set Stremio's default player to **External player** on each Stremio profile that uses
+   Jumpgate, set **Ask for PIN again after** to **Never** on multi-profile accounts, start
+   a Jumpgate source, and select **Jumpgate** in Android's player chooser.
 
 Follow the complete
 [setup and troubleshooting guide](https://github.com/ruizkinio/Jumpgate#setup).
@@ -63,8 +70,9 @@ code, token, or provider URL.
 ## Compatibility
 
 - Android devices supported by one of the published ABIs.
-- Stremio Android Mobile `2.3.2` and Android TV `1.10.4`, pinned by APK hash,
-  package/version, ABI, and signing certificate for the release gate.
+- Stremio Android Mobile `2.7.1` and Android TV `1.14.1`, pinned by APK hash,
+  package/version, ABI, and signing certificate for the release gate (including Stremio's
+  multi-profile support and external-player progress-save return handling).
 - Stream and subtitle addons selected during provider import, subject to the provider
   returning a valid Stremio resource and a transport Kodi can play.
 - Direct HTTP(S), playlist-backed, torrent-backed, debrid, and addon-proxied sources
@@ -79,10 +87,12 @@ contain enough canonical context for a safe Trakt claim.
 - Clearlogos are optional and unavailable for some titles; text is the fallback.
 - Android remembers preferred media apps by matching intent. Choosing **Always** can
   affect matching video launches from other apps and may be scheme-specific.
-- Stremio Android TV `1.10.4` can reopen **Who's watching?** after an external-player
-  round trip for Premium accounts with profiles. Reselect the same profile; exact
-  same-card replay must still work without force-closing either app. This is tracked as
-  `Stremio/stremio-bugs#2708`.
+- Stremio multi-profile accounts on Android TV `1.14.1` and Android Mobile `2.7.1`
+  default **Ask for PIN again after** to **On restart**, which can reopen **Who's
+  watching?** (and on TV `1.14.1`, relaunch the external player if the same profile is
+  reselected) after an external-player round trip. Set **Ask for PIN again after** to
+  **Never** in Stremio's profile lock settings to prevent this on return. Tracked upstream
+  as `Stremio/stremio-bugs#2708` and `Stremio/stremio-bugs#2998`.
 - Provider compatibility cannot be guaranteed when an addon returns an invalid
   Stremio resource or a transport Kodi cannot play.
 

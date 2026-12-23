@@ -11,10 +11,13 @@ playback or provider compatibility problem.
   the affected repository. Do not open a public issue first.
 - Kodi engine behavior that also reproduces in unmodified Kodi belongs upstream; state
   clearly whether you reproduced it there.
-- Stremio Android TV `1.10.4` reopening **Who's watching?** after an external-player
-  round trip is tracked upstream as
-  [`Stremio/stremio-bugs#2708`](https://github.com/Stremio/stremio-bugs/issues/2708).
-  A spinner or failed replay after reselecting the profile still belongs in Jumpgate issues.
+- Stremio Android TV `1.14.1` reopening **Who's watching?** (or relaunching the external
+  player on return) when multi-profile lock is left on its default **On restart** setting
+  is tracked upstream as
+  [`Stremio/stremio-bugs#2708`](https://github.com/Stremio/stremio-bugs/issues/2708) and
+  [`Stremio/stremio-bugs#2998`](https://github.com/Stremio/stremio-bugs/issues/2998).
+  Setting **Ask for PIN again after** to **Never** in Stremio profile lock settings avoids
+  the lock prompt on return; a spinner or failed replay still belongs in Jumpgate issues.
 
 ## Include
 

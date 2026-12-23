@@ -60,37 +60,37 @@
     "apps": {
       "mobile": {
         "deviceClass": "phone",
-        "versionName": "2.3.2",
+        "versionName": "2.7.1",
         "artifacts": {
           "arm64-v8a": {
             "abi": "arm64-v8a",
-            "versionCode": 7145730,
-            "downloadUrl": "https://dl.strem.io/android/v2.3.2-android/com.stremio.one-2.3.2-7145730-arm64-v8a.apk",
-            "apkSha256": "b5ad3fef7f47a37c30e578252368a8c16f886186bf4157f095dcd32358e6c91d"
+            "versionCode": 23845729,
+            "downloadUrl": "https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-23845729-arm64-v8a.apk",
+            "apkSha256": "cf9c4376774d4ccbc1ff5a5861ac8e7b82e277742de53840ce412d77d559b36d"
           },
           "armeabi-v7a": {
             "abi": "armeabi-v7a",
-            "versionCode": 5048578,
-            "downloadUrl": "https://dl.strem.io/android/v2.3.2-android/com.stremio.one-2.3.2-5048578-armeabi-v7a.apk",
-            "apkSha256": "fb79f0d1398c2422819173e85a1b6d6d68543e1fc9cf24a5ffd724bb63903235"
+            "versionCode": 21748577,
+            "downloadUrl": "https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-21748577-armeabi-v7a.apk",
+            "apkSha256": "03bea3690ce2ceaf277189e06d467718a9c35fa7010910af4b4e658eef18ab5c"
           }
         }
       },
       "tv": {
         "deviceClass": "tv",
-        "versionName": "1.10.4",
+        "versionName": "1.14.1",
         "artifacts": {
           "arm64-v8a": {
             "abi": "arm64-v8a",
-            "versionCode": 33145732,
-            "downloadUrl": "https://dl.strem.io/android/v1.10.4-androidTV/com.stremio.one-1.10.4-33145732-arm64-v8a.apk",
-            "apkSha256": "caaf4faba423a47c3174eda08b94057956ce32af616c6377b3485f4f5dec993c"
+            "versionCode": 104545729,
+            "downloadUrl": "https://dl.strem.io/android/v1.14.1-androidTV/com.stremio.one-1.14.1-104545729-arm64-v8a.apk",
+            "apkSha256": "5c88fd9931e5f2430599c0f915931a18517f509778a3aa0016cc20ea5ee19e28"
           },
           "armeabi-v7a": {
             "abi": "armeabi-v7a",
-            "versionCode": 31048580,
-            "downloadUrl": "https://dl.strem.io/android/v1.10.4-androidTV/com.stremio.one-1.10.4-31048580-armeabi-v7a.apk",
-            "apkSha256": "e18a5405bb53e12a903ff477457318b8f8d3c8e1995e0a4c3ff5d8893d1ccf0b"
+            "versionCode": 102448577,
+            "downloadUrl": "https://dl.strem.io/android/v1.14.1-androidTV/com.stremio.one-1.14.1-102448577-armeabi-v7a.apk",
+            "apkSha256": "9abcba7a203cbd0297060e73cd3933182ec3bd741fe42104475a992b75e557e0"
           }
         }
       }

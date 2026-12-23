@@ -11,10 +11,13 @@ and Android lifecycle behavior across two apps and a horizontally scalable servi
 
 ### Stremio
 
-Stremio remains the catalog and source-selection UI. A private configured Jumpgate
-addon imports the user's selected providers and returns compatible stream/subtitle
-resources. Each returned source is associated with bounded encrypted server-side
-context before Stremio launches the external player.
+Stremio remains the catalog and source-selection UI. On accounts with Stremio Profiles
+(available on free and Supporter accounts), each Stremio profile keeps its own isolated
+addon collection, watch history, and player settings (including **Default player**). A
+private configured Jumpgate addon is installed into a single Stremio profile (never using
+**"Apply for all profiles"**), imports the user's selected providers, and returns
+compatible stream/subtitle resources. Each returned source is associated with bounded
+encrypted server-side context before Stremio launches the external player.
 
 ### Bridge
 
@@ -27,7 +30,10 @@ Bridge provides:
 - Local/cloud history APIs and Continue Watching projection.
 - Trakt OAuth, token refresh fencing, and server-side claim-bound lifecycle dispatch.
 - Private subtitle discovery, materialization, object storage, and delivery.
-- PostgreSQL durable storage, Redis coordination, and immutable-image deployment.
+- PostgreSQL durable storage, Redis coordination, private S3 subtitle storage, and
+  immutable-image deployment for multi-replica production, plus an explicit opt-in
+  single-node self-hosted mode (`JUMPGATE_SINGLE_NODE=1`) backed by persistent SQLite and
+  in-memory TTL/subtitle storage.
 
 ### Jumpgate For Android
 
@@ -81,7 +87,9 @@ Retry is allowed only from a non-applied terminal state. It drains the old worke
 completes GUI/QR cleanup, and issues a fresh code against the same validated immutable
 Bridge origin. Teardown uses the same sticky cancellation, worker drain, secret clearing,
 and texture-before-file cleanup before callback owners are destroyed. Normal users never
-enter a Bridge URL.
+enter a Bridge URL; self-hosted deployments can optionally set or reset an exact HTTPS
+origin via **Advanced: Bridge Server (Self-Hosted)** in Native Manager, strictly fenced
+against mutation while playback or pairing is active.
 
 Addon generation and installation are released only after pairing and provider
 import. A configured addon URL is a private profile capability. Pairing credentials
@@ -91,8 +99,12 @@ become an unrestricted device credential.
 Provider import uses Stremio's one-shot account-link flow in the configuration browser.
 Login in the Android Stremio app is separate from browser authentication; the current
 app exposes no supported approval deep link, provider-collection IPC, or delegated
-export. Jumpgate keeps browser approval explicit and discards the returned account
-authorization immediately after one collection read.
+export. Using the ephemeral `authKey` strictly inside the browser (never sent to or
+stored by Bridge, scrubbed in `finally`), `/configure` performs read-only Stremio API
+reads (`addonCollectionGet` plus `getUser` and `premiumPrefs/getProfilesAddons`, with
+PII stripped and graceful fallback to master-only) so multi-profile users can choose the
+exact Stremio profile's providers while never sharing one configured addon URL across
+multiple Stremio profiles.
 
 ## Source-Backed Playback
 
@@ -184,6 +196,26 @@ Production replicas share:
 Production startup and readiness fail closed when these protocols are unavailable or
 misconfigured. Tenant capacity pressure may reject new work or evict only the same
 profile's oldest TTL state; one profile cannot evict another profile's authority.
+
+### Single-Node Self-Hosting (`JUMPGATE_SINGLE_NODE=1`)
+
+For personal or small-group self-hosting at `$0/month`, Bridge supports an explicit opt-in
+`JUMPGATE_SINGLE_NODE=1` flag under `NODE_ENV=production`:
+
+- Durable state uses an explicit persistent SQLite file (`JUMPGATE_SQLITE_PATH`,
+  rejecting missing or `:memory:` paths) while short-lived pairing, claim, and subtitle
+  staging state remain in memory (strictly single-replica; restarts clear ephemeral TTL
+  state while preserving durable profiles, devices, providers, Trakt OAuth, and history).
+- All production security invariants remain enforced: HTTPS `PUBLIC_BASE_URL`, explicit
+  `JUMPGATE_TRUST_PROXY`, HSTS, `Secure` cookies, CSRF protection, stable encryption
+  secrets/pepper, SSRF loopback/private-IP blocking, and `/test-encrypt` disabled.
+- Trakt OAuth (`TRAKT_CLIENT_SECRET`) is optional and fails closed cleanly when unset.
+- Default `NODE_ENV=production` (flag unset or `0`), `NODE_ENV=uat`, and multi-replica
+  release protocols strictly reject single-node mode so hosted production cannot silently
+  downgrade.
+- Turnkey container packaging lives in `Jumpgate-bridge/deploy/selfhost/` (Docker Compose
+  with optional Caddy auto-HTTPS and Cloudflare Tunnel profiles for Oracle Cloud Always
+  Free, GCP Always Free `e2-micro`, or a home mini-PC/NAS).
 
 ## Deployment
 

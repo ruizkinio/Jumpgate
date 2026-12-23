@@ -149,16 +149,55 @@ export const STREMIO_RELEASE_POLICY = Object.freeze({
   apps: Object.freeze({
     mobile: Object.freeze({
       deviceClass: "phone",
-      versionName: "2.3.2",
+      versionName: "2.7.1",
       downloadChannel: "android",
     }),
     tv: Object.freeze({
       deviceClass: "tv",
-      versionName: "1.10.4",
+      versionName: "1.14.1",
       downloadChannel: "androidTV",
     }),
   }),
 });
+
+export function stremioDownloadPathPrefix(versionName, downloadChannel) {
+  if (typeof versionName !== "string") {
+    fail("Stremio versionName must be a semantic version string");
+  }
+  const match = /^([0-9]+)\.([0-9]+)\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.exec(versionName);
+  if (!match) {
+    fail("Stremio versionName must be a semantic version string");
+  }
+  if (downloadChannel === "android") {
+    return "android";
+  }
+  if (downloadChannel === "androidTV") {
+    const major = Number(match[1]);
+    const minor = Number(match[2]);
+    return major > 1 || (major === 1 && minor >= 15) ? "androidTV" : "android";
+  }
+  fail("Stremio downloadChannel must be android or androidTV");
+}
+
+export function expectedStremioDownloadUrl({
+  downloadsOrigin = STREMIO_RELEASE_POLICY.downloadsOrigin,
+  packageName = STREMIO_RELEASE_POLICY.packageName,
+  versionName,
+  downloadChannel,
+  versionCode,
+  abi,
+}) {
+  assertPositiveInteger(versionCode, "Stremio artifact versionCode");
+  if (!STREMIO_RELEASE_POLICY.abis.includes(abi)) {
+    fail("Stremio artifact abi must be a supported Android ABI");
+  }
+  const pathPrefix = stremioDownloadPathPrefix(versionName, downloadChannel);
+  return (
+    `${downloadsOrigin}/${pathPrefix}/` +
+    `v${versionName}-${downloadChannel}/` +
+    `${packageName}-${versionName}-${versionCode}-${abi}.apk`
+  );
+}
 
 export const KODI_RELEASE_POLICY = Object.freeze({
   apkManifest: Object.freeze({
@@ -580,10 +619,14 @@ export function validateCandidate(candidate) {
       if (artifact.abi !== abi) fail(`${artifactPath}.abi must match its artifact key`);
       assertPositiveInteger(artifact.versionCode, `${artifactPath}.versionCode`);
       assertHash(artifact.apkSha256, `${artifactPath}.apkSha256`);
-      const expectedDownloadUrl =
-        `${STREMIO_RELEASE_POLICY.downloadsOrigin}/android/` +
-        `v${app.versionName}-${appPolicy.downloadChannel}/` +
-        `${stremio.packageName}-${app.versionName}-${artifact.versionCode}-${abi}.apk`;
+      const expectedDownloadUrl = expectedStremioDownloadUrl({
+        downloadsOrigin: STREMIO_RELEASE_POLICY.downloadsOrigin,
+        packageName: stremio.packageName,
+        versionName: app.versionName,
+        downloadChannel: appPolicy.downloadChannel,
+        versionCode: artifact.versionCode,
+        abi,
+      });
       if (artifact.downloadUrl !== expectedDownloadUrl) {
         fail(`${artifactPath}.downloadUrl must be the exact official versioned APK URL`);
       }

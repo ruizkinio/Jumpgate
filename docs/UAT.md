@@ -108,35 +108,38 @@ override. The strict phone/TV case-set union must cover this complete protocol.
     does not falsely satisfy the separate browser
     account-link gate. Approve in the configuration browser, verify the account key is
     discarded after one collection read, connect optional Trakt/TMDB, import providers,
-    then install the generated addon in the signed-in Stremio profile.
+    then install the generated addon into the single intended Stremio profile (never using
+    **"Apply for all profiles"**; ensure sub-profile addon management is enabled when
+    installing directly on a sub-profile).
 14. [`installation-and-pairing/install-gated-before-ready`] Confirm install actions remain
     unavailable before pairing and provider import.
 15. [`installation-and-pairing/stremio-result-contract`] Record the exact public Stremio
     package, version name/code, ABI, APK SHA-256, and signing-certificate SHA-256. These
     values must match the device-class and ABI-specific candidate artifact. For supported
-    Android Mobile `2.3.2` and Android TV `1.10.4`, inspect
+    Android Mobile `2.7.1` and Android TV `1.14.1`, inspect
     the native APK and runtime launch to confirm the normal external-player path remains an
     implicit package-less `ACTION_VIEW` with the selected URI, MIME `video/*`, and
-    activity-result contract. Confirm player-screen disposal calls
-    `PlayerViewModel.unload()` and clears the Core Player field. Exercise representative
-    HTTP(S), playlist, and other supported transport schemes; each must resolve Jumpgate,
-    while Android may keep separate scheme-scoped preferences. Using a sanitized
-    development fixture only, confirm Stremio's explicit `externalUrl`/package path does
-    not provide that result contract and therefore remains unsupported. Android Mobile
+    activity-result contract, that `com.mxtech.intent.result.VIEW` (`end_by=playback_completion`,
+    `position`/`duration`) dispatches `SeekAction`, `MarkVideoAsWatched`, and `Ended`, and
+    that player-screen disposal calls `PlayerViewModel.unload()` and clears the Core Player
+    field. Exercise representative HTTP(S), playlist, and other supported transport schemes;
+    each must resolve Jumpgate, while Android may keep separate scheme-scoped preferences.
+    Using a sanitized development fixture only, confirm Stremio's explicit `externalUrl`/package
+    path does not provide that result contract and therefore remains unsupported. Android Mobile
     `2.1.5` is unsupported. Any Stremio package/version, lifecycle, or intent-shape change
     blocks release until this gate and result-bound resume/completion/lifecycle tests pass
     again.
 16. [`installation-and-pairing/android-player-defaults`] Set Stremio **Settings > Playback
-    > Default player** to **External player**. With
-    stock Kodi also installed and no preferred media app, confirm Android lists distinct
-    **Jumpgate** and **Kodi** targets. Select Kodi with **Always** for one representative
-    video intent, confirm a subsequent matching intent can suppress the chooser, then clear
-    only Kodi's Android **Open by default**/**Set as default** selection without clearing
-    either app's data. Launch again, select Jumpgate with **Just once**, and confirm the
-    result lifecycle. Optionally select Jumpgate with **Always** and confirm only matching
-    intents route directly; a different scheme may prompt again and matching intents from
-    another app may also route to Jumpgate. Switching Stremio to an internal player and
-    back must not be treated as clearing Android's preferred activity.
+    > Default player** to **External player** on each Stremio profile being tested (player
+    settings are stored per profile). With stock Kodi also installed and no preferred media
+    app, confirm Android lists distinct **Jumpgate** and **Kodi** targets. Select Kodi with
+    **Always** for one representative video intent, confirm a subsequent matching intent can
+    suppress the chooser, then clear only Kodi's Android **Open by default**/**Set as default**
+    selection without clearing either app's data. Launch again, select Jumpgate with **Just
+    once**, and confirm the result lifecycle. Optionally select Jumpgate with **Always** and
+    confirm only matching intents route directly; a different scheme may prompt again and
+    matching intents from another app may also route to Jumpgate. Switching Stremio to an
+    internal player and back must not be treated as clearing Android's preferred activity.
 
 ## Standalone Kodi
 
@@ -204,11 +207,12 @@ For canonical and local-only playback:
 5. [`lifecycle/seek`] Seek backward and forward.
 6. [`lifecycle/back-result`] Dismiss the OSD with Back, then return to Stremio with the
    next Back.
-7. **TV only.** [`lifecycle/stremio-tv-premium-profile-return`] On Android TV `1.10.4` with a Premium
-   multi-profile account, record whether Stremio shows **Who's watching?** after the
-   return. If it does, select the same profile without restarting either app. This is
-   tracked upstream as `Stremio/stremio-bugs#2708` and does not waive any result, task,
-   history, or replay requirement.
+7. **TV only.** [`lifecycle/stremio-tv-premium-profile-return`] On Android TV `1.14.1` with a
+   multi-profile Stremio account (free or Supporter), verify both the recommended
+   **Ask for PIN again after → Never** setting (no **Who's watching?** prompt on return)
+   and record whether Stremio shows **Who's watching?** or relaunches on the default
+   **On restart** setting. Tracked upstream as `Stremio/stremio-bugs#2708` and `#2998`;
+   this does not waive any result, task, history, or replay requirement.
 8. [`lifecycle/repeat-launch`] Immediately select the exact same cached stream card again.
    Confirm Stremio performs a fresh Player load and invokes Jumpgate a second time without
    a Bridge refresh, app restart, or force-close workaround. Then return and start a
@@ -230,10 +234,12 @@ Pass conditions:
   process restart.
 - [`lifecycle/standalone-after-external`] Standalone mode remains unaffected after
   external-player use.
-- **TV only.** [`lifecycle/stremio-tv-premium-profile-picker-boundary`] The Android TV `1.10.4`
-  Premium profile picker is accepted only when the pinned Stremio APK and same process
-  are proven, Jumpgate's exact terminal result and local history are durable, its
-  external task exits, and same-card replay passes after reselecting the profile. It
+- **TV only.** [`lifecycle/stremio-tv-premium-profile-picker-boundary`] On Android TV `1.14.1`
+  with a multi-profile account, **Ask for PIN again after → Never** must return cleanly
+  without opening **Who's watching?**, and any profile-lock prompt observed under the
+  default **On restart** setting is accepted only when the pinned Stremio APK and same
+  process are proven, Jumpgate's exact terminal result and local history are durable, its
+  external task exits, and same-card replay passes without force-closing either app. It
   cannot excuse a spinner, missing result, stale task, or force-close workaround.
 
 ## Trakt
@@ -296,7 +302,8 @@ Use Trakt's account activity and sanitized device logs to verify:
 - [`profiles/two-profile-switch`] Pair at least two profiles and switch them in standalone
   mode.
 - [`profiles/addon-authority-isolation`] Each configured addon uses only its matching
-  profile/device authority.
+  profile/device authority and is installed in only its matching Stremio profile (never
+  shared across Stremio profiles via **"Apply for all profiles"**).
 - [`profiles/removal-isolation`] Removing one profile preserves the other profile's
   credentials/history.
 - [`profiles/no-exact-profile-local-only`] A launch with no exact profile remains

@@ -19,8 +19,9 @@ physical UAT passes.
 ## Completed Gates
 
 - Root candidate metadata, gitlinks, public ancestry, component workflow provenance,
-  artifact identities, and pinned native Stremio APK identities pass protected and
-  independent validation.
+  and artifact identities pass protected validation; the pinned native Stremio Android
+  Mobile `2.7.1` and Android TV `1.14.1` APKs pass static package, ABI, signer, intent,
+  result-contract, and unload-path verification.
 - Bridge deployment attestation, live image digest, `/health/live`, `/health/ready`,
   and `/version` pass.
 - Kodi host tests and both Android ABI builds pass protected CI.
@@ -50,6 +51,8 @@ Until both immutable sanitized reports are committed and protected
 
 ## Locked Artifacts
 
+### Jumpgate Android APKs
+
 | ABI | APK SHA-256 |
 | --- | --- |
 | `arm64-v8a` | `0ffec97546bf7e946e24826cebd2f98816122f84a03cef8ad208a68d4dac312a` |
@@ -57,6 +60,18 @@ Until both immutable sanitized reports are committed and protected
 
 Both APKs use signing-certificate SHA-256
 `10625572b5f34c5125b030dd5ab5fd40bdcd263d0fa8e2073ddee70435970551`.
+
+### Pinned Official Stremio Baselines (`com.stremio.one`)
+
+| App | Version | ABI | Version Code | APK SHA-256 |
+| --- | --- | --- | --- | --- |
+| Android Mobile | `2.7.1` | `arm64-v8a` | `23845729` | `cf9c4376774d4ccbc1ff5a5861ac8e7b82e277742de53840ce412d77d559b36d` |
+| Android Mobile | `2.7.1` | `armeabi-v7a` | `21748577` | `03bea3690ce2ceaf277189e06d467718a9c35fa7010910af4b4e658eef18ab5c` |
+| Android TV | `1.14.1` | `arm64-v8a` | `104545729` | `5c88fd9931e5f2430599c0f915931a18517f509778a3aa0016cc20ea5ee19e28` |
+| Android TV | `1.14.1` | `armeabi-v7a` | `102448577` | `9abcba7a203cbd0297060e73cd3933182ec3bd741fe42104475a992b75e557e0` |
+
+All four Stremio APKs use signing-certificate SHA-256
+`7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b`.
 
 Release validation is evidence-based and does not publish artifacts. Publication is a
 separate deliberate action after every gate passes.
