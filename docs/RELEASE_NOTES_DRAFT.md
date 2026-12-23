@@ -11,8 +11,12 @@ a private Bridge carries the exact Stremio source context selected by the user.
 ## What Is Included
 
 - Jumpgate for Android, built for `arm64-v8a` and `armeabi-v7a`.
-- Jumpgate Manager for pairing and managing isolated profiles.
-- The hosted Jumpgate Bridge and private Stremio addon configuration flow.
+- Jumpgate Manager for pairing and managing isolated profiles, plus an optional
+  **Advanced: Bridge Server (Self-Hosted)** setting to point Jumpgate at a custom HTTPS
+  Bridge without rebuilding the APK.
+- The Jumpgate Bridge and private Stremio addon configuration flow, supporting both
+  multi-replica production (PostgreSQL, Redis, private S3) and optional `$0/month`
+  single-node self-hosting (`JUMPGATE_SINGLE_NODE=1` via `Jumpgate-bridge/deploy/selfhost/`).
 - Source-backed local history and optional canonical Trakt synchronization.
 - Private text, ASS/SSA, and integrity-checked VobSub subtitle delivery.
 - External-player lifecycle handling that returns to Stremio without requiring either
@@ -34,7 +38,8 @@ film or episode.
 2. Download the APK for your Android device ABI from this GitHub release.
 3. Verify its SHA-256 and release signer fingerprint against the values below.
 4. Open Jumpgate directly and pair a profile before installing its generated Stremio
-   addon.
+   addon (if self-hosting your own Bridge, configure its exact HTTPS origin first under
+   **Open Native Manager > Advanced: Bridge Server (Self-Hosted)**).
 5. Import and select the Stremio providers for that profile.
 6. Optionally connect Trakt and add a TMDB v3 key.
 7. Install the generated private addon into the single intended signed-in Stremio profile

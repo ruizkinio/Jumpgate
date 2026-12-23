@@ -71,7 +71,11 @@ one Bridge profile and must not be shared between people or profiles.
    launches from other apps, and Android may ask again for a different stream scheme.
 
 The normal setup never requires a Bridge URL to be copied into Kodi. Pair redemption
-delivers the exact Bridge origin and device credentials automatically.
+delivers the exact Bridge origin and device credentials automatically. If you self-host
+your own Bridge, open **Jumpgate Manager > Open Native Manager > Advanced: Bridge Server
+(Self-Hosted)** before pairing to point Jumpgate at your exact HTTPS Bridge origin
+without rebuilding Kodi (and use **Reset to Default Bridge** to return to the default
+hosted origin at any time).
 
 ## Playback Identity
 
@@ -118,10 +122,13 @@ playlist, torrent, and subtitle providers are part of release UAT.
   its own configured private addon URL. **Never** check **"Apply for all profiles"** when
   installing a Jumpgate addon from the master profile, because doing so would install one
   profile's private capability URL across every profile on the account.
-- Stremio's browser account-link flow imports the master profile's addon collection. If a
-  sub-profile uses different providers than the master profile, configure its provider list
-  for that Jumpgate profile and install the generated addon directly into that sub-profile
-  (with addon management enabled for the sub-profile).
+- Stremio's browser account-link flow runs locally in your configuration browser with an
+  ephemeral `authKey` (never sent to or stored by the Bridge) and can read both the master
+  and per-profile addon lists so you can select the intended Stremio profile's providers
+  directly in `/configure` (falling back to the master profile's addons when only one
+  profile is present). Install each generated addon directly into its matching Stremio
+  profile (with addon management enabled for sub-profiles, or from the master profile's
+  **Manage Profiles** screen).
 - Removing or re-pairing one profile must not expose or erase another profile's data.
 
 ## Trakt
@@ -146,6 +153,34 @@ remain available.
 Unsupported or ambiguous companion-file layouts fail closed; Jumpgate does not guess
 a private `.idx`/`.sub` partner URL.
 
+## Self-Hosting
+
+Jumpgate Bridge supports two production-hardened deployment modes:
+
+- **Default multi-replica production mode** (`NODE_ENV=production` without
+  `JUMPGATE_SINGLE_NODE=1`): strictly fail-closed and requires PostgreSQL, Redis, and
+  private S3-compatible subtitle storage.
+- **Optional `$0/month` single-node self-hosting mode** (`NODE_ENV=production` with
+  `JUMPGATE_SINGLE_NODE=1`): stores durable state in a persistent SQLite file
+  (`JUMPGATE_SQLITE_PATH`, non-`:memory:`) and keeps short-lived TTL state and staged
+  subtitles in memory — requiring **no PostgreSQL, no Redis, and no S3 bucket**. It
+  retains **100% of production security controls**: HTTPS `PUBLIC_BASE_URL`, explicit
+  `JUMPGATE_TRUST_PROXY`, HSTS, `Secure` cookies, CSRF protection, stable encryption
+  keys/pepper, SSRF private-IP/loopback blocking, and `/test-encrypt` disabled. Trakt
+  OAuth is optional in single-node mode and fails closed cleanly if `TRAKT_CLIENT_SECRET`
+  is unset.
+
+A turnkey Docker Compose kit is available in
+[`Jumpgate-bridge/deploy/selfhost/`](https://github.com/ruizkinio/Jumpgate-bridge/tree/main/deploy/selfhost)
+with optional Caddy (automatic Let's Encrypt HTTPS) and Cloudflare Tunnel profiles, plus
+step-by-step `$0/month` setup guides for **Oracle Cloud Always Free**, **Google Cloud
+Always Free (`e2-micro`)**, and **Home PC / Mini-PC / NAS + Cloudflare Tunnel**.
+
+Once your HTTPS Bridge is running, open **Jumpgate Manager > Open Native Manager >
+Advanced: Bridge Server (Self-Hosted)** in Jumpgate on Android/TV to configure your
+exact HTTPS origin (guarded against edits during active playback or pairing) and pair as
+normal without rebuilding the APK.
+
 ## Privacy And Safety
 
 - Treat pairing codes as short-lived one-time secrets.
@@ -153,9 +188,11 @@ a private `.idx`/`.sub` partner URL.
   capabilities. Do not post them in issues, screenshots, logs, Reddit, or chat.
 - Never send Stremio, Trakt, Fly.io, TMDB, debrid, or provider credentials to project
   maintainers.
-- Bridge production mode requires PostgreSQL, Redis, private S3-compatible subtitle
-  storage, stable encryption material, and HTTPS. It does not fall back to development
-  storage when those services are missing.
+- Default Bridge production mode requires PostgreSQL, Redis, private S3-compatible
+  subtitle storage, stable encryption material, and HTTPS, and fails closed when those
+  services are missing. Optional single-node self-hosting (`JUMPGATE_SINGLE_NODE=1`)
+  requires an explicit persistent SQLite path and retains all production HTTPS, cookie,
+  encryption, and SSRF protections rather than falling back to development mode.
 - Playback identity never uses IP correlation. Client addresses are used only for
   transport-level abuse controls.
 
