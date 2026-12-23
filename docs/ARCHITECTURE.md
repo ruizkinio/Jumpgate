@@ -11,10 +11,13 @@ and Android lifecycle behavior across two apps and a horizontally scalable servi
 
 ### Stremio
 
-Stremio remains the catalog and source-selection UI. A private configured Jumpgate
-addon imports the user's selected providers and returns compatible stream/subtitle
-resources. Each returned source is associated with bounded encrypted server-side
-context before Stremio launches the external player.
+Stremio remains the catalog and source-selection UI. On accounts with Stremio Profiles
+(available on free and Supporter accounts), each Stremio profile keeps its own isolated
+addon collection, watch history, and player settings (including **Default player**). A
+private configured Jumpgate addon is installed into a single Stremio profile (never using
+**"Apply for all profiles"**), imports the user's selected providers, and returns
+compatible stream/subtitle resources. Each returned source is associated with bounded
+encrypted server-side context before Stremio launches the external player.
 
 ### Bridge
 
@@ -91,8 +94,10 @@ become an unrestricted device credential.
 Provider import uses Stremio's one-shot account-link flow in the configuration browser.
 Login in the Android Stremio app is separate from browser authentication; the current
 app exposes no supported approval deep link, provider-collection IPC, or delegated
-export. Jumpgate keeps browser approval explicit and discards the returned account
-authorization immediately after one collection read.
+export. Stremio's browser account-link returns the master profile's account key for one
+`addonCollectionGet` read; Jumpgate keeps browser approval explicit, discards the
+returned account authorization immediately after that read, and never shares one
+configured addon URL across multiple Stremio profiles.
 
 ## Source-Backed Playback
 

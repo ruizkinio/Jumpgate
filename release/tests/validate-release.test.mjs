@@ -13,6 +13,7 @@ import {
   REQUIRED_UAT_CASES_BY_DEVICE,
   STREMIO_RELEASE_POLICY,
   commitContainsAncestor,
+  expectedStremioDownloadUrl,
   extractZipEntry,
   expectedWorkflowRunName,
   parseAapt2Badging,
@@ -26,6 +27,7 @@ import {
   requiredUatCasesForDevice,
   securityFindingFingerprint,
   stremioCandidateSha256,
+  stremioDownloadPathPrefix,
   validateApkNativeAbi,
   validateCandidate,
   validateBridgeDeploymentAttestation,
@@ -286,8 +288,8 @@ test("candidate repositories, protected-run identity, and artifact metadata fail
 
 test("candidate metadata cannot override release security policy", () => {
   assert.equal(STREMIO_RELEASE_POLICY.packageName, "com.stremio.one");
-  assert.equal(STREMIO_RELEASE_POLICY.apps.mobile.versionName, "2.3.2");
-  assert.equal(STREMIO_RELEASE_POLICY.apps.tv.versionName, "1.10.4");
+  assert.equal(STREMIO_RELEASE_POLICY.apps.mobile.versionName, "2.7.1");
+  assert.equal(STREMIO_RELEASE_POLICY.apps.tv.versionName, "1.14.1");
   assert.equal(
     STREMIO_RELEASE_POLICY.signerCertificateSha256,
     "7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b",
@@ -356,6 +358,51 @@ test("Stremio native artifacts require exact official versioned URLs and ABI met
   const query = candidate();
   query.stremio.apps.tv.artifacts["arm64-v8a"].downloadUrl += "?mirror=1";
   assert.throws(() => validateCandidate(query), /exact official versioned APK URL/);
+
+  const wrongTvPrefix = candidate();
+  wrongTvPrefix.stremio.apps.tv.artifacts["arm64-v8a"].downloadUrl =
+    "https://dl.strem.io/androidTV/v1.14.1-androidTV/com.stremio.one-1.14.1-104545729-arm64-v8a.apk";
+  assert.throws(() => validateCandidate(wrongTvPrefix), /exact official versioned APK URL/);
+});
+
+test("Stremio download URL routing supports dl.strem.io/androidTV/ for Android TV 1.15+", () => {
+  assert.equal(stremioDownloadPathPrefix("2.7.1", "android"), "android");
+  assert.equal(stremioDownloadPathPrefix("2.8.0-beta.1", "android"), "android");
+  assert.equal(stremioDownloadPathPrefix("1.14.1", "androidTV"), "android");
+  assert.equal(stremioDownloadPathPrefix("1.15.0-beta.1", "androidTV"), "androidTV");
+  assert.equal(stremioDownloadPathPrefix("1.15.0", "androidTV"), "androidTV");
+  assert.equal(stremioDownloadPathPrefix("2.0.0", "androidTV"), "androidTV");
+
+  assert.equal(
+    expectedStremioDownloadUrl({
+      versionName: "1.14.1",
+      downloadChannel: "androidTV",
+      versionCode: 104545729,
+      abi: "arm64-v8a",
+    }),
+    "https://dl.strem.io/android/v1.14.1-androidTV/com.stremio.one-1.14.1-104545729-arm64-v8a.apk",
+  );
+  assert.equal(
+    expectedStremioDownloadUrl({
+      versionName: "1.15.0-beta.1",
+      downloadChannel: "androidTV",
+      versionCode: 105450001,
+      abi: "arm64-v8a",
+    }),
+    "https://dl.strem.io/androidTV/v1.15.0-beta.1-androidTV/com.stremio.one-1.15.0-beta.1-105450001-arm64-v8a.apk",
+  );
+  assert.equal(
+    expectedStremioDownloadUrl({
+      versionName: "2.7.1",
+      downloadChannel: "android",
+      versionCode: 23845729,
+      abi: "arm64-v8a",
+    }),
+    "https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-23845729-arm64-v8a.apk",
+  );
+
+  assert.throws(() => stremioDownloadPathPrefix("not-a-version", "androidTV"), /semantic version/);
+  assert.throws(() => stremioDownloadPathPrefix("1.15.0", "desktop"), /android or androidTV/);
 });
 
 test("only ancestor or identical commits satisfy public reachability", () => {

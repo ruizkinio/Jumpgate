@@ -35,7 +35,7 @@ private Bridge that carries the selected Stremio source context to the player.
 
 - Android phone, tablet, TV, or streaming box supported by a published Jumpgate APK.
 - A currently supported Stremio release signed into the account whose addons/providers will be
-  imported: Android Mobile `2.3.2` or Android TV `1.10.4` for this release candidate.
+  imported: Android Mobile `2.7.1` or Android TV `1.14.1` for this release candidate.
 - A network connection from both apps to the same HTTPS Jumpgate Bridge deployment.
 - Optional Trakt account for cloud scrobbling and history synchronization.
 - Optional TMDB v3 API key for metadata enhancements such as clearlogos. The key is
@@ -56,13 +56,19 @@ one Bridge profile and must not be shared between people or profiles.
    code. Codes accept the displayed hyphenated form and expire after ten minutes.
 5. Optionally connect Trakt and enter a TMDB v3 key.
 6. Import and select the Stremio providers for this profile.
-7. Install the generated private addon into the signed-in Stremio app. Use the copy
-   controls when the Stremio deep link cannot be opened on the current device.
-8. In Stremio, set **Settings > Playback > Default player** to **External player**.
-   Start a Jumpgate source and select **Jumpgate** in Android's player chooser. Use
-   **Just once** during setup; optionally choose **Always** for matching Android video
-   intents after validation. That choice can affect matching launches from other apps,
-   and Android may ask again for a different stream scheme.
+7. Install the generated private addon into the **specific** Stremio profile that owns
+   this Bridge profile. Use the copy controls when the Stremio deep link cannot be opened
+   on the current device. If you use Stremio Profiles, **do not** enable **"Apply for all
+   profiles"** when installing from the master profile, and ensure sub-profiles have addon
+   management enabled (`canManageAddons`) when installing directly on a sub-profile.
+8. In Stremio, set **Settings > Playback > Default player** to **External player** on each
+   Stremio profile that will use Jumpgate (player settings are stored per profile). If
+   your account uses multiple Stremio profiles, also set **Ask for PIN again after** to
+   **Never** in Stremio profile lock settings so returning from Jumpgate does not trigger
+   Stremio's profile lock screen. Start a Jumpgate source and select **Jumpgate** in
+   Android's player chooser. Use **Just once** during setup; optionally choose **Always**
+   for matching Android video intents after validation. That choice can affect matching
+   launches from other apps, and Android may ask again for a different stream scheme.
 
 The normal setup never requires a Bridge URL to be copied into Kodi. Pair redemption
 delivers the exact Bridge origin and device credentials automatically.
@@ -105,8 +111,17 @@ playlist, torrent, and subtitle providers are part of release UAT.
 - Several profiles can coexist in Jumpgate Manager.
 - External-player launches select only an exact authenticated profile and source
   context; no global or IP-based fallback can cross profiles.
-- Stremio account profiles that use different provider sets should install their own
-  configured addon URL.
+- Stremio **Profiles** are available on all Stremio accounts (up to 3 profiles on free
+  accounts; up to 6 for Supporters). Each Stremio profile maintains its own isolated addon
+  collection, watch history/library, and playback settings (including **Default player**).
+- Each Stremio profile that uses Jumpgate should pair its own Jumpgate profile and install
+  its own configured private addon URL. **Never** check **"Apply for all profiles"** when
+  installing a Jumpgate addon from the master profile, because doing so would install one
+  profile's private capability URL across every profile on the account.
+- Stremio's browser account-link flow imports the master profile's addon collection. If a
+  sub-profile uses different providers than the master profile, configure its provider list
+  for that Jumpgate profile and install the generated addon directly into that sub-profile
+  (with addon management enabled for the sub-profile).
 - Removing or re-pairing one profile must not expose or erase another profile's data.
 
 ## Trakt
@@ -150,12 +165,18 @@ In external-player mode, Back first dismisses Kodi's OSD when it is visible. The
 Back returns the result to Stremio instead of opening Kodi's home screen. Standalone
 Kodi keeps normal Kodi navigation behavior.
 
-Stremio Android TV `1.10.4` currently opens **Who's watching?** after an
-external-player round trip for Premium accounts with profiles, even when Stremio stayed
-alive and received the playback result. Reselect the same profile to continue. Jumpgate
-cannot safely suppress another app's profile screen, and it never guesses or automates a
-Stremio profile. This upstream issue is tracked in
-[`Stremio/stremio-bugs#2708`](https://github.com/Stremio/stremio-bugs/issues/2708).
+Stremio Android TV `1.14.1` and Android Mobile `2.7.1` default their multi-profile lock
+setting (**Ask for PIN again after**) to **On restart**. Because launching Jumpgate sends
+Stremio to the background and returning resumes the Stremio process, that default can open
+**Who's watching?** after an external-player round trip even when Stremio stayed alive and
+received the playback result — and on Android TV `1.14.1`, reselecting the same profile
+while the player screen is still on the backstack can relaunch the external player in a
+loop. Set **Ask for PIN again after** to **Never** in Stremio's profile lock settings to
+prevent the lock prompt on external-player return. Jumpgate cannot safely suppress another
+app's profile screen, and it never guesses or automates a Stremio profile. These upstream
+issues are tracked in
+[`Stremio/stremio-bugs#2708`](https://github.com/Stremio/stremio-bugs/issues/2708) and
+[`Stremio/stremio-bugs#2998`](https://github.com/Stremio/stremio-bugs/issues/2998).
 
 ## Troubleshooting
 
@@ -187,7 +208,7 @@ Stremio profile. This upstream issue is tracked in
 ### Stremio spins after returning from Jumpgate
 
 - Do not use Android Mobile `2.1.5`; it has a confirmed identical-stream replay bug. Update to the
-  supported Android Mobile `2.3.2` or Android TV `1.10.4` baseline.
+  supported Android Mobile `2.7.1` or Android TV `1.14.1` baseline.
 - Confirm both apps are on the release versions listed together in the same GitHub
   release.
 - Force-close both apps only as a diagnostic; repeated playback must work without that
@@ -195,11 +216,17 @@ Stremio profile. This upstream issue is tracked in
 - Include sanitized version numbers and reproduction steps in an issue, but never a
   configured addon URL, bearer token, provider URL, or raw private log.
 
-### Stremio asks "Who's watching?" after playback
+### Stremio asks "Who's watching?" or relaunches Jumpgate in a loop after playback
 
-- On Android TV `1.10.4`, this is a confirmed Stremio limitation for Premium accounts
-  with profiles, not proof that Jumpgate lost the playback result.
-- Reselect the same profile. The same stream must then launch again without force-closing
+- On multi-profile Stremio accounts (Android TV `1.14.1` and Android Mobile `2.7.1`),
+  Stremio's default **Ask for PIN again after → On restart** setting can trigger the
+  profile lock screen when Stremio returns from an external player. On Android TV
+  `1.14.1`, reselecting the same profile can also bounce back into the player screen and
+  relaunch Jumpgate (`Stremio/stremio-bugs#2708`, `Stremio/stremio-bugs#2998`).
+- Mitigation: open Stremio's profile lock settings and change **Ask for PIN again after**
+  to **Never**.
+- If **Who's watching?** appeared before changing that setting, reselect the same profile
+  or back out of the player once and verify same-card replay works without force-closing
   Stremio or Jumpgate; an infinite spinner or failed relaunch is still a bug.
 - Do not clear Stremio data or ask Jumpgate to select an account profile automatically.
 

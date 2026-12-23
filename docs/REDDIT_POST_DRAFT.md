@@ -52,10 +52,13 @@ Jumpgate does not provide media or bundle a catalog, debrid service, or stream s
 Provider compatibility still depends on the addon returning a valid Stremio resource
 and a transport Kodi can play.
 
-For this release, use Stremio Android Mobile `2.3.2` or Android TV `1.10.4`. On Android
-TV, Premium accounts with profiles can return to **Who's watching?** after external
-playback because of an upstream Stremio issue. Reselecting the same profile must allow
-the same stream to launch again without force-closing either app.
+For this release, use Stremio Android Mobile `2.7.1` or Android TV `1.14.1`. If you use
+Stremio Profiles (now available on free accounts too), each profile keeps its own addons
+and player settings: install a separate paired Jumpgate addon per profile (never check
+**"Apply for all profiles"**), set **Default player** to **External player** per profile,
+and set **Ask for PIN again after** to **Never** in Stremio's profile lock settings so
+returning from playback does not trigger **Who's watching?** or relaunch the player on
+Android TV.
 
 Please do not paste configured addon URLs, install links, pairing codes, provider URLs,
 tokens, or raw logs into Reddit or GitHub issues. Those can be private capabilities even
@@ -69,8 +72,11 @@ Setup order matters:
 2. Open Jumpgate directly and pair the profile.
 3. Import/select the Stremio providers for that profile.
 4. Optionally connect Trakt and add a TMDB v3 key.
-5. Install the generated private addon into the intended Stremio profile.
-6. Set Stremio to **External player** and choose Jumpgate from Android's player chooser.
+5. Install the generated private addon into the single intended Stremio profile (do not
+   check **"Apply for all profiles"**).
+6. Set that Stremio profile to **External player** (and set **Ask for PIN again after**
+   to **Never** on multi-profile accounts), then choose Jumpgate from Android's player
+   chooser.
 
 You never need to copy a Bridge URL into Kodi. Do not share the generated addon or
 management URLs between users or profiles.
